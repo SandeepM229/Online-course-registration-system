@@ -1,0 +1,142 @@
+<main class="dash">
+  <!-- Hero with search -->
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">STUDENT DASHBOARD</p>
+      <h1>Welcome, {{ studentName }}</h1>
+      <p class="hero-sub">Learn anything, anytime. Search from our catalog of free and paid online courses.</p>
+      <form class="hero-search" (ngSubmit)="search()">
+        <input type="text" name="q" [(ngModel)]="searchTerm" placeholder="Search for a course, subject or instructor" aria-label="Search courses">
+        <button type="submit">Search</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Stat tiles -->
+  <section class="tiles" aria-label="Learning overview">
+    <div class="tile t-blue"><strong>{{ loading ? '—' : activeEnrollments.length }}</strong><span>Enrolled courses</span></div>
+    <div class="tile t-orange"><strong>{{ loading ? '—' : totalHours }}</strong><span>Learning hours</span></div>
+    <div class="tile t-green"><strong>{{ coursesLoading ? '—' : allCourses.length }}</strong><span>Courses available</span></div>
+    <div class="tile t-purple"><strong>{{ coursesLoading ? '—' : categories.length }}</strong><span>Subject areas</span></div>
+  </section>
+
+  <p class="msg ok" *ngIf="notice" role="status">{{ notice }}</p>
+  <p class="msg bad" *ngIf="error" role="alert">{{ error }}</p>
+
+  <section class="panel notifications-panel" *ngIf="notifications.length">
+    <div class="panel-head notifications-head">
+      <h2>Notifications</h2>
+      <span class="notification-count">{{ notifications.length }}</span>
+    </div>
+    <div class="notification-list">
+      <article class="notification-item" *ngFor="let item of notifications" [ngClass]="item.type">
+        <div class="notification-icon" aria-hidden="true">
+          <span *ngIf="item.type === 'success'">✓</span>
+          <span *ngIf="item.type === 'warning'">!</span>
+          <span *ngIf="item.type === 'info'">i</span>
+        </div>
+        <div class="notification-copy">
+          <strong>{{ item.title }}</strong>
+          <p>{{ item.text }}</p>
+          <small>{{ item.time }}</small>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- My courses -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>My Enrolled Courses</h2>
+      <a routerLink="/courses">Browse all courses »</a>
+    </div>
+    <p class="muted" *ngIf="loading">Loading your courses...</p>
+    <div class="empty" *ngIf="!loading && !error && activeEnrollments.length === 0">
+      <h3>You have not enrolled in any course yet</h3>
+      <p>Pick a course from the catalog and start learning today.</p>
+      <a class="btn-primary" routerLink="/courses">Find a course</a>
+    </div>
+    <div class="my-list" *ngIf="!loading && activeEnrollments.length > 0">
+      <article class="my-item" *ngFor="let e of activeEnrollments; let i = index">
+        <div class="thumb" [ngClass]="colorClass(i)">{{ initials(e.courseId?.title || '') }}</div>
+        <div class="my-body">
+          <span class="chip">{{ e.courseId?.category || 'Online Course' }}</span>
+          <h3>{{ e.courseId?.title }}</h3>
+          <p class="by">By {{ e.courseId?.instructor || 'Course Faculty' }}</p>
+          <p class="meta">Duration: {{ e.courseId?.duration }} hours · Enrolled on {{ e.enrolledAt | date: 'dd MMM yyyy' }}</p>
+        </div>
+        <div class="my-actions">
+          <a class="btn-primary" [routerLink]="['/courses', e.courseId?._id]">Go to course</a>
+          <button type="button" class="btn-ghost" [disabled]="cancellingId === e._id" (click)="unenroll(e)">
+            {{ cancellingId === e._id ? 'Please wait...' : 'Unenroll' }}
+          </button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="panel" *ngIf="categories.length">
+    <div class="panel-head"><h2>Explore by Subject</h2></div>
+    <div class="cat-grid">
+      <button type="button" class="cat" *ngFor="let c of categories; let i = index" [ngClass]="colorClass(i)" (click)="openCategory(c.name)">
+        <span>{{ c.name }}</span>
+        <small>{{ c.count }} {{ c.count === 1 ? 'course' : 'courses' }}</small>
+      </button>
+    </div>
+  </section>
+
+  <!-- Featured -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Featured Courses</h2>
+      <a routerLink="/courses">View all »</a>
+    </div>
+    <p class="muted" *ngIf="coursesLoading">Loading course catalog...</p>
+    <div class="empty" *ngIf="!coursesLoading && !featuredCourses.length">
+      <h3>No new courses right now</h3>
+      <p>Check back soon, or open the catalog to see everything.</p>
+    </div>
+    <div class="card-grid" *ngIf="featuredCourses.length">
+      <article class="card" *ngFor="let c of featuredCourses; let i = index">
+        <div class="card-top" [ngClass]="colorClass(i + 2)"><span>{{ c.category || 'Online Course' }}</span></div>
+        <div class="card-body">
+          <h3>{{ c.title }}</h3>
+          <p class="by">{{ c.instructor || 'Course Faculty' }}</p>
+          <p class="desc">{{ c.description }}</p>
+          <div class="card-foot">
+            <span>{{ c.duration }} hrs</span>
+            <strong>{{ c.price ? '₹' + c.price : 'Free' }}</strong>
+          </div>
+          <a class="btn-outline" [routerLink]="['/courses', c._id]">View details</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+<!-- CourseConnect floating help robot -->
+<div class="cc-chat-widget">
+  <section class="cc-chat-panel" *ngIf="chatOpen" aria-label="CourseConnect help chat">
+    <header class="cc-chat-header">
+      <span class="cc-robot-avatar" aria-hidden="true">🤖</span>
+      <div><strong>CourseConnect Assistant</strong><small>Here to help you learn</small></div>
+      <button type="button" class="cc-chat-close" (click)="chatOpen = false" aria-label="Close chat">×</button>
+    </header>
+    <div class="cc-chat-messages" aria-live="polite">
+      <div class="cc-chat-bubble cc-bot-bubble">Hi! 👋 I'm your CourseConnect assistant. What can I help you with?</div>
+      <div *ngFor="let message of chatMessages" class="cc-chat-pair">
+        <div class="cc-chat-bubble cc-user-bubble">{{ message.question }}</div>
+        <div class="cc-chat-bubble cc-bot-bubble">{{ message.answer }}</div>
+      </div>
+    </div>
+    <form class="cc-chat-form" (ngSubmit)="sendChatMessage()">
+      <input name="chatQuestion" [(ngModel)]="chatQuestion" placeholder="Ask about courses..." aria-label="Type your question" autocomplete="off">
+      <button type="submit" [disabled]="!chatQuestion.trim()" aria-label="Send message">➤</button>
+    </form>
+    <p class="cc-chat-hint">CourseConnect learning support</p>
+  </section>
+  <button type="button" class="cc-chat-launcher" (click)="chatOpen = !chatOpen" [attr.aria-expanded]="chatOpen" aria-label="Open CourseConnect assistant">
+    <span class="cc-launcher-robot">🤖</span><span class="cc-launcher-dot"></span>
+  </button>
+</div>
+</main>

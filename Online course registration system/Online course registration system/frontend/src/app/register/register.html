@@ -1,0 +1,44 @@
+<main class="auth-page register-page">
+  <header class="auth-topbar">
+    <a class="brand-lockup" routerLink="/login"><span class="brand-mark"><span>◆</span></span><span class="brand-copy"><strong>Course<span>Connect</span></strong><small>Local Courses · Local Institutes · Better Future</small></span></a>
+    <div class="topbar-action">
+      <span>Already have an account?</span>
+      <a routerLink="/login">Login</a>
+      <a routerLink="/admin/login">Admin Login</a>
+    </div>
+  </header>
+  <section class="auth-shell register-shell">
+    <aside class="auth-visual">
+      <div class="visual-copy"><p class="visual-kicker">START YOUR NEXT CHAPTER</p><h1>Learn Today,<br><span>Build Tomorrow.</span></h1><p>Join CourseConnect and discover learning opportunities from local institutes.</p>
+        <ul class="benefit-list"><li><span class="benefit-icon green">⌕</span><span><b>Explore</b><small>Find courses near you</small></span></li><li><span class="benefit-icon orange">⌂</span><span><b>Connect</b><small>With trusted institutes</small></span></li><li><span class="benefit-icon blue">✓</span><span><b>Enroll</b><small>In just a few clicks</small></span></li></ul>
+      </div>
+      <div class="campus-art" aria-hidden="true"><div class="sun"></div><div class="campus-building"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="student student-one"></div><div class="student student-two"></div><div class="art-book"></div></div><div class="art-wave"></div>
+    </aside>
+    <section class="auth-form-panel register-form-panel"><div class="form-inner">
+      <span class="form-badge">{{ adminRegistration ? 'ADMIN PORTAL' : 'STUDENT REGISTRATION' }}</span>
+      <h2>{{ adminRegistration ? 'Create Admin Account' : 'Create Your Account' }}</h2>
+      <p class="form-subtitle">{{ adminRegistration ? 'Set up an authorized administrator account.' : 'A few details, then you are ready to discover local courses.' }}</p>
+      <div class="role-strip" *ngIf="!adminRegistration" aria-label="Account type">
+        <a class="role-option active" routerLink="/register">Student account</a>
+        <a class="role-option" routerLink="/admin/register">Admin account</a>
+      </div>
+      <p class="role-hint" *ngIf="!adminRegistration">Create a student account or choose administrator access via the admin registration route.</p>
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+        <div class="register-grid">
+          <div class="form-group"><label for="firstName">First name</label><div class="input-wrap"><span class="input-icon" aria-hidden="true">♙</span><input id="firstName" type="text" formControlName="firstName" placeholder="First name" autocomplete="given-name" [attr.aria-invalid]="f['firstName'].touched && f['firstName'].invalid"></div><div class="error" *ngIf="f['firstName'].touched && f['firstName'].invalid">Enter at least 3 characters.</div></div>
+          <div class="form-group"><label for="lastName">Last name</label><div class="input-wrap"><span class="input-icon" aria-hidden="true">♙</span><input id="lastName" type="text" formControlName="lastName" placeholder="Last name" autocomplete="family-name" [attr.aria-invalid]="f['lastName'].touched && f['lastName'].invalid"></div><div class="error" *ngIf="f['lastName'].touched && f['lastName'].invalid">Enter at least 3 characters.</div></div>
+          <div class="form-group full-field"><label for="email">Email address</label><div class="input-wrap"><span class="input-icon" aria-hidden="true">✉</span><input id="email" type="email" formControlName="email" placeholder="you@example.com" autocomplete="email" [attr.aria-invalid]="f['email'].touched && f['email'].invalid"></div><div class="error" *ngIf="f['email'].touched && f['email'].invalid">Enter a valid email address.</div></div>
+          <div class="form-group"><label for="age">Age <span class="optional-label">Optional</span></label><div class="input-wrap"><span class="input-icon" aria-hidden="true">◷</span><input id="age" type="number" formControlName="age" placeholder="Age" min="16" max="100" autocomplete="off" [attr.aria-invalid]="f['age'].touched && f['age'].invalid"></div><div class="error" *ngIf="f['age'].touched && f['age'].invalid">Age must be 16–100.</div></div>
+          <div class="form-group"><label for="password">Password</label><div class="input-wrap"><span class="input-icon" aria-hidden="true">▣</span><input id="password" type="password" formControlName="password" placeholder="Create password" autocomplete="new-password" [attr.aria-invalid]="f['password'].touched && f['password'].invalid"></div><div class="error" *ngIf="f['password'].touched && f['password'].invalid">Use at least 6 characters.</div></div>
+          <div class="form-group full-field"><label for="confirmPassword">Confirm password</label><div class="input-wrap"><span class="input-icon" aria-hidden="true">▣</span><input id="confirmPassword" type="password" formControlName="confirmPassword" placeholder="Re-enter password" autocomplete="new-password" [attr.aria-invalid]="f['confirmPassword'].touched && (f['confirmPassword'].invalid || registerForm.errors?.['passwordMismatch'])"></div><div class="error" *ngIf="f['confirmPassword'].touched && (f['confirmPassword'].invalid || registerForm.errors?.['passwordMismatch'])">{{ registerForm.errors?.['passwordMismatch'] ? 'Passwords do not match.' : 'Please confirm your password.' }}</div></div>
+        </div>
+        <p class="server-error" role="alert" *ngIf="serverError">{{ serverError }}</p>
+        <label class="terms-check"><input type="checkbox" formControlName="termsAccepted"> <span>I agree to the CourseConnect terms and privacy policy.</span></label><div class="error" *ngIf="f['termsAccepted'].touched && f['termsAccepted'].invalid">Please accept the terms to continue.</div>
+        <button class="submit-button" type="submit" [disabled]="submitting">{{ submitting ? 'Creating account...' : adminRegistration ? 'Create Admin Account' : 'Register' }}</button>
+      </form>
+      <p class="register-prompt">{{ adminRegistration ? 'Authorized administrators only.' : 'Already have an account?' }} <a routerLink="/login">{{ adminRegistration ? 'Login' : 'Login' }}</a></p>
+      <p class="register-prompt" *ngIf="!adminRegistration">Need admin access? <a routerLink="/admin/login">Admin login</a></p>
+      <p class="register-prompt" *ngIf="adminRegistration"><a routerLink="/admin">Back to Admin</a></p>
+    </div></section>
+  </section>
+</main>

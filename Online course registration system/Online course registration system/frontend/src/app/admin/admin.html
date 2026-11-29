@@ -1,0 +1,80 @@
+<main class="admin-shell">
+  <aside class="admin-sidebar" aria-label="Admin navigation">
+    <div class="sidebar-brand"><span class="brand-mark">CC</span><span><strong>CourseConnect</strong><small>Learning Administration</small></span></div>
+    <p class="sidebar-label">WORKSPACE</p>
+    <a class="side-link active" routerLink="/admin"><span>▦</span> Dashboard</a>
+    <a class="side-link" href="#course-catalog"><span>▤</span> Course Management</a>
+    <a class="side-link" routerLink="/admin/register"><span>＋</span> Add Administrator</a>
+    <div class="sidebar-note"><strong>Learning for everyone</strong><p>Manage courses, categories and learning opportunities from one place.</p></div>
+  </aside>
+
+  <section class="admin-main">
+    <header class="topbar"><div><span class="crumb">Administration</span><span class="crumb-sep">/</span><strong>Dashboard</strong></div><a class="admin-profile" routerLink="/admin/register"><span class="profile-avatar">A</span><span><b>Administrator</b><small>CourseConnect</small></span></a></header>
+
+    <section class="welcome-panel">
+      <div><p class="welcome-kicker">COURSECONNECT • ADMIN PORTAL</p><h1>Learning management dashboard</h1><p>Manage your course catalog and keep learning opportunities organized for every student.</p><button class="welcome-action" type="button" (click)="startCreate()">＋ Create a course</button></div>
+      <div class="welcome-art" aria-hidden="true"><span class="art-circle">✦</span><span class="art-book">▤</span></div>
+    </section>
+
+    <p class="notice" role="status" *ngIf="notice">{{ notice }}</p>
+    <p class="error-banner" role="alert" *ngIf="error">{{ error }}</p>
+
+    <section class="stats-grid" aria-label="Course overview">
+      <article class="stat-card"><span class="stat-icon blue">▤</span><div><p>Total courses</p><strong>{{ courses.length }}</strong><small>Available in catalog</small></div></article>
+      <article class="stat-card"><span class="stat-icon green">◎</span><div><p>Free courses</p><strong>{{ freeCourses }}</strong><small>Open learning</small></div></article>
+      <article class="stat-card"><span class="stat-icon orange">₹</span><div><p>Paid courses</p><strong>{{ paidCourses }}</strong><small>Fee-based courses</small></div></article>
+      <article class="stat-card"><span class="stat-icon violet">♙</span><div><p>Seat capacity</p><strong>{{ totalSeats }}</strong><small>Total course seats</small></div></article>
+    </section>
+
+    <section class="course-form panel" *ngIf="formOpen" aria-labelledby="course-form-title">
+      <div class="panel-heading"><div><span class="section-kicker">CATALOG EDITOR</span><h2 id="course-form-title">{{ editingId ? 'Update course' : 'Create new course' }}</h2></div><button class="outline-button" type="button" (click)="cancelEdit()">Close ×</button></div>
+      <form [formGroup]="courseForm" (ngSubmit)="saveCourse()" novalidate>
+        <div class="form-grid">
+          <div class="form-field"><label for="course-title">Course title</label><input id="course-title" type="text" formControlName="title" maxlength="100" placeholder="e.g. Introduction to Python"><small class="field-error" *ngIf="fields['title'].touched && fields['title'].invalid">Enter a title with at least 3 characters.</small></div>
+          <div class="form-field"><label for="category">Category</label><select id="category" formControlName="category"><option>General</option><option>Programming</option><option>Computer Science</option><option>Banking & Government Exams</option><option>Communication Skills</option><option>Vocational Training</option><option>Design</option><option>Business</option><option>Data Science</option><option>Cloud Computing</option><option>Cyber Security</option></select></div>
+          <div class="form-field"><label for="instructor">Instructor</label><input id="instructor" type="text" formControlName="instructor" placeholder="Instructor name"><small class="field-error" *ngIf="fields['instructor'].touched && fields['instructor'].invalid">Instructor is required.</small></div>
+          <div class="form-field form-field-wide"><label for="description">Course description</label><textarea id="description" rows="3" formControlName="description" placeholder="What will students learn?"></textarea><small class="field-error" *ngIf="fields['description'].touched && fields['description'].invalid">Enter at least 10 characters.</small></div>
+          <div class="form-field"><label for="duration">Duration (hours)</label><input id="duration" type="number" min="1" formControlName="duration"></div>
+          <div class="form-field"><label for="price">Course fee (₹)</label><input id="price" type="number" min="0" step="0.01" formControlName="price"></div>
+          <div class="form-field"><label for="capacity">Seat capacity</label><input id="capacity" type="number" min="1" formControlName="capacity"></div>
+        </div>
+        <div class="form-actions"><button class="outline-button" type="button" (click)="cancelEdit()">Cancel</button><button class="primary-button" type="submit" [disabled]="saving">{{ saving ? 'Saving...' : editingId ? 'Save course changes' : 'Publish course' }}</button></div>
+      </form>
+    </section>
+
+    <section class="panel catalog-panel" id="course-catalog" aria-labelledby="catalog-title">
+      <div class="panel-heading catalog-heading"><div><span class="section-kicker">LEARNING CONTENT</span><h2 id="catalog-title">Course management</h2><p>Review, search, edit or remove courses in your learning catalog.</p></div><button class="primary-button" type="button" (click)="startCreate()">＋ Add course</button></div>
+      <div class="catalog-toolbar"><div class="search-box"><span>⌕</span><input aria-label="Search courses" type="search" placeholder="Search courses or instructors" [(ngModel)]="searchTerm" [ngModelOptions]="{standalone: true}"></div><select aria-label="Filter by category" [(ngModel)]="categoryFilter" [ngModelOptions]="{standalone: true}"><option *ngFor="let category of categories" [value]="category">{{ category === 'All' ? 'All categories' : category }}</option></select><button class="outline-button" type="button" (click)="loadCourses()" [disabled]="loading">↻ Refresh</button></div>
+      <p class="loading-state" *ngIf="loading">Loading course catalog...</p><p class="empty-state" *ngIf="!loading && courses.length === 0">No courses yet. Select “Add course” to publish your first learning course.</p><p class="empty-state" *ngIf="!loading && courses.length > 0 && filteredCourses.length === 0">No courses match your search or category.</p>
+      <div class="table-scroll" *ngIf="!loading && filteredCourses.length > 0"><table><thead><tr><th>Course</th><th>Category</th><th>Educator</th><th>Duration</th><th>Fee</th><th>Seats</th><th>Actions</th></tr></thead><tbody><tr *ngFor="let course of filteredCourses"><td><div class="course-cell"><span class="course-thumb">▤</span><span><strong>{{ course.title }}</strong><small>{{ course.description }}</small></span></div></td><td><span class="category-chip">{{ course.category || 'General' }}</span></td><td>{{ course.instructor }}</td><td>{{ course.duration }} hrs</td><td><b>{{ course.price === 0 ? 'Free' : ('₹' + (course.price | number:'1.0-2')) }}</b></td><td>{{ course.capacity }}</td><td class="row-actions"><button class="edit-button" type="button" (click)="startEdit(course)">Edit</button><button class="delete-button" type="button" [disabled]="deletingId === course._id" (click)="deleteCourse(course)">{{ deletingId === course._id ? 'Deleting…' : 'Delete' }}</button></td></tr></tbody></table></div>
+      <footer class="catalog-footer" *ngIf="!loading && courses.length"><span>Showing {{ filteredCourses.length }} of {{ courses.length }} courses</span><span>CourseConnect Admin</span></footer>
+    </section>
+    <footer class="admin-footer">CourseConnect · Learning Administration</footer>
+  </section>
+
+<!-- CourseConnect floating help robot -->
+<div class="cc-chat-widget">
+  <section class="cc-chat-panel" *ngIf="chatOpen" aria-label="CourseConnect help chat">
+    <header class="cc-chat-header">
+      <span class="cc-robot-avatar" aria-hidden="true">🤖</span>
+      <div><strong>CourseConnect Assistant</strong><small>Here to help you learn</small></div>
+      <button type="button" class="cc-chat-close" (click)="chatOpen = false" aria-label="Close chat">×</button>
+    </header>
+    <div class="cc-chat-messages" aria-live="polite">
+      <div class="cc-chat-bubble cc-bot-bubble">Hi! 👋 I'm your CourseConnect assistant. What can I help you with?</div>
+      <div *ngFor="let message of chatMessages" class="cc-chat-pair">
+        <div class="cc-chat-bubble cc-user-bubble">{{ message.question }}</div>
+        <div class="cc-chat-bubble cc-bot-bubble">{{ message.answer }}</div>
+      </div>
+    </div>
+    <form class="cc-chat-form" (ngSubmit)="sendChatMessage()">
+      <input name="chatQuestion" [(ngModel)]="chatQuestion" placeholder="Ask about courses..." aria-label="Type your question" autocomplete="off">
+      <button type="submit" [disabled]="!chatQuestion.trim()" aria-label="Send message">➤</button>
+    </form>
+    <p class="cc-chat-hint">CourseConnect learning support</p>
+  </section>
+  <button type="button" class="cc-chat-launcher" (click)="chatOpen = !chatOpen" [attr.aria-expanded]="chatOpen" aria-label="Open CourseConnect assistant">
+    <span class="cc-launcher-robot">🤖</span><span class="cc-launcher-dot"></span>
+  </button>
+</div>
+</main>

@@ -1,0 +1,61 @@
+<div class="profile-page">
+  <div class="wrap">
+    <div class="page-title">
+      <h1>My Profile</h1>
+      <p>View and manage your learner account details.</p>
+    </div>
+
+    <p class="flash ok" role="status" *ngIf="notice">{{ notice }}</p>
+    <p class="flash bad" role="alert" *ngIf="error">{{ error }}</p>
+    <p class="loading" *ngIf="loading">Loading your profile...</p>
+
+    <div class="layout" *ngIf="!loading">
+      <!-- Identity card -->
+      <aside class="id-card">
+        <div class="avatar">{{ initials }}</div>
+        <h2>{{ fullName }}</h2>
+        <p class="mail">{{ student.email }}</p>
+        <span class="role">{{ student.role | titlecase }}</span>
+        <dl>
+          <div><dt>Enrolled courses</dt><dd>{{ enrolledCount }}</dd></div>
+          <div><dt>Member since</dt><dd>{{ student.createdAt ? (student.createdAt | date: 'MMM yyyy') : '—' }}</dd></div>
+        </dl>
+        <a routerLink="/student" class="link-btn">Go to dashboard</a>
+      </aside>
+
+      <!-- Details -->
+      <section class="details">
+        <div class="details-head">
+          <h2>Personal Information</h2>
+          <button type="button" class="btn-edit" *ngIf="!isEditing" (click)="editProfile()">Edit profile</button>
+        </div>
+
+        <div class="info-grid" *ngIf="!isEditing">
+          <div><span class="label">First name</span><span class="value">{{ student.firstName }}</span></div>
+          <div><span class="label">Last name</span><span class="value">{{ student.lastName }}</span></div>
+          <div><span class="label">Email</span><span class="value">{{ student.email }}</span></div>
+          <div><span class="label">Age</span><span class="value">{{ student.age || '—' }}</span></div>
+          <div><span class="label">Account type</span><span class="value">{{ student.role | titlecase }}</span></div>
+          <div><span class="label">Password</span><span class="value">••••••••</span></div>
+        </div>
+
+        <form class="edit-form" *ngIf="isEditing" (ngSubmit)="saveProfile()">
+          <div class="field"><label for="pf-first">First name</label>
+            <input id="pf-first" name="firstName" type="text" [(ngModel)]="editStudent.firstName" required></div>
+          <div class="field"><label for="pf-last">Last name</label>
+            <input id="pf-last" name="lastName" type="text" [(ngModel)]="editStudent.lastName" required></div>
+          <div class="field"><label for="pf-email">Email (cannot be changed)</label>
+            <input id="pf-email" name="email" type="email" [value]="student.email" disabled></div>
+          <div class="field"><label for="pf-age">Age</label>
+            <input id="pf-age" name="age" type="number" min="1" max="120" [(ngModel)]="editStudent.age"></div>
+          <div class="field wide"><label for="pf-pass">New password (leave blank to keep current)</label>
+            <input id="pf-pass" name="password" type="password" autocomplete="new-password" [(ngModel)]="editStudent.password"></div>
+          <div class="actions">
+            <button type="button" class="btn-cancel" (click)="cancelEdit()">Cancel</button>
+            <button type="submit" class="btn-save" [disabled]="saving">{{ saving ? 'Saving...' : 'Save changes' }}</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>

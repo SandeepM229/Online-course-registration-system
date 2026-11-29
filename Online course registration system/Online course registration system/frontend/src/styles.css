@@ -1,0 +1,51 @@
+@import 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css';
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap');
+
+:root {
+  color-scheme: light;
+  --navy: #183b65;
+  --navy-dark: #102b4a;
+  --saffron: #e87524;
+  --india-green: #39834a;
+  --ink: #243247;
+  --muted: #68788e;
+  --surface: #ffffff;
+  --canvas: #f7f8fa;
+  --border: #dfe5ec;
+  --soft-shadow: 0 8px 24px rgba(20, 43, 74, 0.07);
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: 'Inter', sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+.brand-name {
+  font-family: 'Poppins', sans-serif;
+}
+
+/* SWAYAM-style tokens (additive: existing variables used by login/register are unchanged) */
+:root {
+  --sw-blue: #0b4a8f;
+  --sw-blue-dark: #073766;
+  --sw-orange: #f47b20;
+  --sw-orange-dark: #d9650f;
+  --sw-yellow: #ffc20e;
+  --sw-bg: #f2f5f9;
+  --sw-line: #dbe3ec;
+  --sw-text: #26364a;
+  --sw-muted: #6b7a8d;
+}

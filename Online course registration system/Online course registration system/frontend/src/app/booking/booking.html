@@ -1,0 +1,53 @@
+<section class="booking-page">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Student area</p>
+      <h1>My bookings</h1>
+    </div>
+    <a class="back-link" routerLink="/courses">Browse courses</a>
+  </div>
+
+  <div *ngIf="notice" class="notice success">{{ notice }}</div>
+  <div *ngIf="error" class="notice error">{{ error }}</div>
+
+  <div *ngIf="loading" class="loading-state">Loading your bookings…</div>
+
+  <div *ngIf="!loading && !error && activeBookings.length === 0" class="empty-state">
+    <h2>No active bookings yet</h2>
+    <p>Reserve a seat from the catalog to track upcoming classes here.</p>
+    <a routerLink="/courses" class="primary-btn">View courses</a>
+  </div>
+
+  <div *ngIf="!loading && activeBookings.length > 0" class="booking-grid">
+    <article class="booking-card" *ngFor="let booking of activeBookings">
+      <div class="booking-topline">
+        <span class="status-badge">Booked</span>
+        <span class="booking-date">{{ booking.bookedAt | date: 'dd MMM yyyy' }}</span>
+      </div>
+
+      <h3>{{ booking.courseId?.title }}</h3>
+      <p class="description">{{ booking.courseId?.description }}</p>
+
+      <div class="meta-grid">
+        <div>
+          <label>Instructor</label>
+          <strong>{{ booking.courseId?.instructor || 'Course faculty' }}</strong>
+        </div>
+        <div>
+          <label>Duration</label>
+          <strong>{{ booking.courseId?.duration || 0 }} hrs</strong>
+        </div>
+        <div>
+          <label>Category</label>
+          <strong>{{ booking.courseId?.category || 'General' }}</strong>
+        </div>
+      </div>
+
+      <div class="booking-actions">
+        <button type="button" class="secondary-btn" (click)="cancelBooking(booking._id)" [disabled]="deletingId === booking._id">
+          {{ deletingId === booking._id ? 'Cancelling...' : 'Cancel booking' }}
+        </button>
+      </div>
+    </article>
+  </div>
+</section>

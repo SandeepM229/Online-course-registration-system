@@ -1,0 +1,156 @@
+<div class="catalog-page">
+  <section class="catalog-banner">
+    <div class="wrap banner-row">
+      <div>
+        <h1>{{ isAdmin ? 'Course Catalog' : 'Explore Courses' }}</h1>
+        <p>{{ filteredCourses.length }} of {{ courses.length }} courses shown</p>
+      </div>
+      <button *ngIf="isAdmin" class="btn-add" type="button" (click)="startCreate()">+ Add course</button>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <p class="flash ok" role="status" *ngIf="managementNotice">{{ managementNotice }}</p>
+    <p class="flash bad" role="alert" *ngIf="managementError">{{ managementError }}</p>
+    <p class="flash" [ngClass]="noticeType" role="status" *ngIf="notice">{{ notice }}</p>
+
+  <section class="catalog-editor mb-4" *ngIf="isAdmin && formOpen" aria-labelledby="catalog-editor-title">
+    <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+      <h2 id="catalog-editor-title" class="course-heading mb-0">{{ editingCourseId ? 'Edit course' : 'Add a course' }}</h2>
+      <button class="btn btn-sm btn-outline-secondary" type="button" (click)="cancelManage()">Cancel</button>
+    </div>
+    <form [formGroup]="courseForm" (ngSubmit)="saveCourse()" novalidate>
+      <div class="catalog-form-grid">
+        <div class="catalog-field">
+          <label for="catalog-title">Course title</label>
+          <input id="catalog-title" class="form-control" type="text" formControlName="title" maxlength="100">
+          <small class="text-danger" *ngIf="courseForm.get('title')?.touched && courseForm.get('title')?.invalid">Enter at least 3 characters.</small>
+        </div>
+        <div class="catalog-field">
+          <label for="catalog-category">Category</label>
+          <select id="catalog-category" class="form-select" formControlName="category">
+            <option>General</option><option>Programming</option><option>Computer Science</option>
+            <option>Banking & Government Exams</option><option>Communication Skills</option>
+            <option>Vocational Training</option><option>Design</option><option>Business</option>
+          </select>
+        </div>
+        <div class="catalog-field">
+          <label for="catalog-instructor">Instructor</label>
+          <input id="catalog-instructor" class="form-control" type="text" formControlName="instructor">
+          <small class="text-danger" *ngIf="courseForm.get('instructor')?.touched && courseForm.get('instructor')?.invalid">Instructor is required.</small>
+        </div>
+        <div class="catalog-field catalog-field-wide">
+          <label for="catalog-description">Description</label>
+          <textarea id="catalog-description" class="form-control" rows="3" formControlName="description"></textarea>
+          <small class="text-danger" *ngIf="courseForm.get('description')?.touched && courseForm.get('description')?.invalid">Enter at least 10 characters.</small>
+        </div>
+        <div class="catalog-field">
+          <label for="catalog-duration">Duration (hours)</label>
+          <input id="catalog-duration" class="form-control" type="number" min="1" formControlName="duration">
+        </div>
+        <div class="catalog-field">
+          <label for="catalog-price">Price (₹)</label>
+          <input id="catalog-price" class="form-control" type="number" min="0" step="0.01" formControlName="price">
+        </div>
+        <div class="catalog-field">
+          <label for="catalog-capacity">Capacity</label>
+          <input id="catalog-capacity" class="form-control" type="number" min="1" formControlName="capacity">
+        </div>
+      </div>
+      <div class="catalog-form-actions">
+        <button class="btn btn-action-primary" type="submit" [disabled]="savingCourse">
+          {{ savingCourse ? 'Saving...' : editingCourseId ? 'Save changes' : 'Add course' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+
+    <div class="layout">
+      <!-- Filters -->
+      <aside class="filters" aria-label="Filter courses">
+        <div class="filter-head"><h2>Filters</h2><button type="button" (click)="clearFilters()">Clear all</button></div>
+
+        <div class="filter-block">
+          <label for="course-search">Search</label>
+          <input id="course-search" type="text" [(ngModel)]="searchTerm" placeholder="Title, subject, instructor">
+        </div>
+
+        <div class="filter-block">
+          <h3>Subject</h3>
+          <label class="opt"><input type="radio" name="cat" [checked]="!selectedCategory" (change)="selectedCategory = ''"> All subjects <em>{{ courses.length }}</em></label>
+          <label class="opt" *ngFor="let c of categories">
+            <input type="radio" name="cat" [checked]="selectedCategory === c.name" (change)="selectedCategory = c.name"> {{ c.name }} <em>{{ c.count }}</em>
+          </label>
+        </div>
+
+        <div class="filter-block">
+          <h3>Course fee</h3>
+          <label class="opt"><input type="radio" name="fee" value="all" [(ngModel)]="priceFilter"> All</label>
+          <label class="opt"><input type="radio" name="fee" value="free" [(ngModel)]="priceFilter"> Free</label>
+          <label class="opt"><input type="radio" name="fee" value="paid" [(ngModel)]="priceFilter"> Paid</label>
+        </div>
+
+        <div class="filter-block">
+          <label class="opt"><input type="checkbox" [(ngModel)]="hideFull" name="hideFull"> Hide full courses</label>
+        </div>
+      </aside>
+
+      <!-- Results -->
+      <section class="results">
+        <div class="results-bar">
+          <span>Showing <strong>{{ filteredCourses.length }}</strong> courses</span>
+          <label>Sort by
+            <select [(ngModel)]="sortBy" name="sortBy">
+              <option value="new">Newest</option>
+              <option value="title">Title (A-Z)</option>
+              <option value="duration">Duration</option>
+              <option value="price">Price</option>
+            </select>
+          </label>
+        </div>
+
+        <div *ngIf="isLoading" class="state">Loading courses...</div>
+        <div *ngIf="!isLoading && !filteredCourses.length" class="state">
+          No courses match your filters. <button type="button" class="link" (click)="clearFilters()">Clear filters</button>
+        </div>
+
+        <article class="course-row" *ngFor="let course of filteredCourses">
+          <a class="course-thumb" [ngClass]="toneFor(course)" [routerLink]="['/courses', course._id]">
+            <span>{{ initials(course.title) }}</span>
+            <small>{{ course.category || 'General' }}</small>
+          </a>
+
+          <div class="course-main">
+            <a class="course-title" [routerLink]="['/courses', course._id]">{{ course.title }}</a>
+            <p class="by">By <strong>{{ course.instructor || 'Course Faculty' }}</strong></p>
+            <p class="desc">{{ course.description }}</p>
+            <ul class="facts">
+              <li>Duration: {{ course.duration }} hours</li>
+              <li>Fee: {{ course.price ? '₹' + course.price : 'Free' }}</li>
+              <li [class.warn]="isFull(course)">{{ isFull(course) ? 'Course full' : seatsLeft(course) + ' seats left' }}</li>
+            </ul>
+          </div>
+
+          <div class="course-side">
+            <span class="badge-enrolled" *ngIf="isEnrolled(course)">✓ Enrolled</span>
+            <ng-container *ngIf="!isAdmin">
+              <button *ngIf="!isEnrolled(course) && !isFull(course)" type="button" class="btn-enroll"
+                [disabled]="enrollingCourseId === course._id" (click)="enroll(course._id, $event)">
+                {{ enrollingCourseId === course._id ? 'Enrolling...' : 'Enroll now' }}
+              </button>
+              <button *ngIf="!isEnrolled(course) && isFull(course)" type="button" class="btn-full" disabled>Course full</button>
+            </ng-container>
+            <a class="btn-view" [routerLink]="['/courses', course._id]">Read more</a>
+            <div *ngIf="isAdmin" class="admin-actions">
+              <button type="button" class="btn-edit" (click)="startEdit(course, $event)">Edit</button>
+              <button type="button" class="btn-del" [disabled]="deletingCourseId === course._id" (click)="deleteCourse(course, $event)">
+                {{ deletingCourseId === course._id ? 'Deleting...' : 'Delete' }}
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>

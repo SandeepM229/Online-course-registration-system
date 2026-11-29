@@ -1,0 +1,76 @@
+<div class="topbar" *ngIf="!isAuthPage">
+  <div class="topbar-inner">
+    <span>CourseConnect learning portal</span>
+    <span class="topbar-right">Learn. Grow. Achieve.</span>
+  </div>
+</div>
+
+<nav class="navbar" *ngIf="!isAuthPage">
+  <div class="navbar-container">
+    <a class="brand" [routerLink]="isAdmin ? '/admin' : (isLoggedIn ? '/student' : '/courses')">
+      <span class="brand-icon" aria-hidden="true">◆</span>
+      <div class="brand-text">
+        <span class="brand-name">Course<span>Connect</span></span>
+        <small>Local Courses · Local Institutes · Better Future</small>
+      </div>
+    </a>
+
+    <div class="nav-links">
+      <a *ngIf="isStudent" routerLink="/student" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+      <a routerLink="/courses" routerLinkActive="active">{{ isAdmin ? 'Course Catalog' : 'Courses' }}</a>
+      <a *ngIf="isStudent" routerLink="/profile" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">My Profile</a>
+      <div class="nav-notifications" *ngIf="isStudent">
+        <button
+          type="button"
+          class="notification-toggle"
+          aria-label="Open notifications"
+          [attr.aria-expanded]="notificationOpen"
+          (click)="toggleNotifications()"
+        >
+          <svg class="notification-bell" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+            <path d="M10 21h4" />
+          </svg>
+        </button>
+
+        <div class="notification-panel" *ngIf="notificationOpen" role="dialog" aria-label="Notifications">
+          <div class="notification-header">
+            <h3>Notifications</h3>
+            <button type="button" class="notification-close" aria-label="Close notifications" (click)="closeNotifications()">×</button>
+          </div>
+
+          <div class="notification-list" *ngIf="notifications.length; else emptyNotifications">
+            <article class="notification-item" *ngFor="let item of notifications" [ngClass]="item.type">
+              <div class="notification-icon" aria-hidden="true">
+                <span *ngIf="item.type === 'success'">✓</span>
+                <span *ngIf="item.type === 'warning'">!</span>
+                <span *ngIf="item.type === 'info'">i</span>
+              </div>
+              <div class="notification-copy">
+                <strong>{{ item.title }}</strong>
+                <p>{{ item.text }}</p>
+                <small>{{ item.time }}</small>
+              </div>
+            </article>
+          </div>
+
+          <ng-template #emptyNotifications>
+            <p class="notification-empty">You have no notifications right now.</p>
+          </ng-template>
+        </div>
+      </div>
+      <a *ngIf="isAdmin" routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Admin</a>
+    </div>
+
+    <div class="nav-user" *ngIf="isLoggedIn">
+      <div class="avatar">{{ getInitials(user.firstName, user.lastName) }}</div>
+      <span class="user-name">{{ user.firstName }} {{ user.lastName }}</span>
+      <button class="sign-out" type="button" (click)="signOut()">Sign out</button>
+    </div>
+
+    <div class="nav-user auth-links" *ngIf="!isLoggedIn">
+      <a routerLink="/login" routerLinkActive="active">Login</a>
+      <a class="register-link" routerLink="/register" routerLinkActive="active">Register</a>
+    </div>
+  </div>
+</nav>

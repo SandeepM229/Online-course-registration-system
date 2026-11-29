@@ -1,0 +1,78 @@
+<div class="detail-page">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a routerLink="/courses">Courses</a> <span>›</span> <span>{{ course?.category || 'General' }}</span>
+    </nav>
+
+    <p class="state" *ngIf="loading">Loading course...</p>
+    <p class="state bad" *ngIf="!loading && error">{{ error }} <a routerLink="/courses">Back to courses</a></p>
+
+    <ng-container *ngIf="course">
+      <header class="head">
+        <span class="chip">{{ course.category || 'General' }}</span>
+        <h1>{{ course.title }}</h1>
+        <p>By {{ course.instructor || 'Course Faculty' }}</p>
+      </header>
+
+      <p class="flash" [ngClass]="noticeType" role="status" *ngIf="notice">{{ notice }}</p>
+
+      <div class="grid">
+        <section class="main">
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" [class.on]="tab === 'about'" (click)="tab = 'about'">About the Course</button>
+            <button type="button" role="tab" [class.on]="tab === 'details'" (click)="tab = 'details'">Course Details</button>
+            <button type="button" role="tab" [class.on]="tab === 'instructor'" (click)="tab = 'instructor'">Instructor</button>
+          </div>
+
+          <div class="tab-body" *ngIf="tab === 'about'">
+            <h2>About the course</h2>
+            <p>{{ course.description || 'No description provided.' }}</p>
+          </div>
+
+          <div class="tab-body" *ngIf="tab === 'details'">
+            <h2>Course details</h2>
+            <table>
+              <tr><th>Subject</th><td>{{ course.category || 'General' }}</td></tr>
+              <tr><th>Duration</th><td>{{ course.duration }} hours</td></tr>
+              <tr><th>Course fee</th><td>{{ course.price ? '₹' + course.price : 'Free' }}</td></tr>
+              <tr><th>Total seats</th><td>{{ course.capacity }}</td></tr>
+              <tr><th>Enrolled</th><td>{{ course.enrolled ?? 0 }}</td></tr>
+              <tr><th>Seats left</th><td>{{ seatsLeft }}</td></tr>
+              <tr><th>Mode</th><td>Online, self-paced</td></tr>
+            </table>
+          </div>
+
+          <div class="tab-body" *ngIf="tab === 'instructor'">
+            <h2>Course instructor</h2>
+            <div class="teacher">
+              <div class="teacher-avatar">{{ (course.instructor || 'CF').substring(0, 2).toUpperCase() }}</div>
+              <div><strong>{{ course.instructor || 'Course Faculty' }}</strong><p>Instructor, {{ course.category || 'General' }}</p></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="enroll-card">
+          <div class="price">{{ course.price ? '₹' + course.price : 'Free' }}</div>
+          <ul>
+            <li>Duration <strong>{{ course.duration }} hrs</strong></li>
+            <li>Seats left <strong>{{ seatsLeft }}</strong></li>
+          </ul>
+          <div class="bar"><div [style.width.%]="fillPercent" [class.full]="isFull"></div></div>
+          <small>{{ course.enrolled ?? 0 }} / {{ course.capacity }} enrolled</small>
+
+          <ng-container *ngIf="!isAdmin">
+            <div class="done" *ngIf="enrolled || booked">✓ Your course is reserved</div>
+            <button *ngIf="!enrolled && !isFull" type="button" class="btn-enroll" [disabled]="enrolling" (click)="enroll()">
+              {{ enrolling ? 'Enrolling...' : 'Enroll now' }}
+            </button>
+            <button *ngIf="!booked && !enrolled" type="button" class="btn-back" [disabled]="bookingInProgress" (click)="bookNow()">
+              {{ bookingInProgress ? 'Booking...' : 'Book seat' }}
+            </button>
+            <button *ngIf="!enrolled && isFull" type="button" class="btn-full" disabled>Course full</button>
+          </ng-container>
+          <a class="btn-back" routerLink="/courses">« Back to courses</a>
+        </aside>
+      </div>
+    </ng-container>
+  </div>
+</div>

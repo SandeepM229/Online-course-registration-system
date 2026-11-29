@@ -1,0 +1,152 @@
+<section class="payment-page">
+  <div class="payment-shell" *ngIf="!loading; else loadingState">
+    <div class="payment-card" *ngIf="course; else notFound">
+      <div class="payment-layout">
+        <div class="checkout-panel">
+          <p class="eyebrow">Secure payment</p>
+          <h1>Complete your enrollment</h1>
+
+          <div class="summary-row">
+            <div>
+              <label>Course</label>
+              <strong>{{ course.title }}</strong>
+            </div>
+            <div>
+              <label>Instructor</label>
+              <strong>{{ course.instructor || 'Course Faculty' }}</strong>
+            </div>
+          </div>
+
+          <div class="payment-methods" role="radiogroup" aria-label="Choose a payment method">
+            <button
+              type="button"
+              class="method"
+              *ngFor="let method of paymentMethods"
+              [class.selected]="selectedPaymentMethod === method.value"
+              [disabled]="processing"
+              (click)="selectPaymentMethod(method.value)"
+              [attr.aria-pressed]="selectedPaymentMethod === method.value"
+            >
+              <span class="method-icon">{{ selectedPaymentMethod === method.value ? '✓' : '•' }}</span>
+              <span>{{ method.label }}</span>
+            </button>
+          </div>
+
+          <div class="selected-method" *ngIf="selectedPaymentMethod">
+            Selected payment method: <strong>{{ selectedPaymentMethod }}</strong>
+          </div>
+
+          <div class="error-box" *ngIf="error">{{ error }}</div>
+
+          <button type="button" class="pay-btn" (click)="payNow()" [disabled]="processing">
+            {{ processing ? 'Processing ' + selectedPaymentMethod + ' payment...' : 'Pay with ' + selectedPaymentMethod }}
+          </button>
+
+          <a class="secondary-link" [routerLink]="['/courses', course._id]">Back to course</a>
+        </div>
+
+        <aside class="bill-panel">
+          <p class="eyebrow invoice-label">Demo receipt</p>
+          <div class="bill-header">
+            <h2>Payment bill</h2>
+            <span class="invoice-tag">#{{ billNumber }}</span>
+          </div>
+
+          <div class="bill-meta">
+            <span>Course</span>
+            <strong>{{ course.title }}</strong>
+          </div>
+
+          <div class="bill-meta">
+            <span>Issued on</span>
+            <strong>{{ paidOn }}</strong>
+          </div>
+
+          <div class="bill-items">
+            <div class="bill-row">
+              <span>Course fee</span>
+              <strong>₹{{ amount }}</strong>
+            </div>
+            <div class="bill-row">
+              <span>Platform fee</span>
+              <strong>₹{{ platformFee }}</strong>
+            </div>
+            <div class="bill-row">
+              <span>GST (5%)</span>
+              <strong>₹{{ gst }}</strong>
+            </div>
+          </div>
+
+          <div class="bill-total">
+            <span>Total payable</span>
+            <strong>₹{{ total }}</strong>
+          </div>
+
+          <div class="demo-note">
+            Demo invoice for enrollment preview only.
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <ng-template #notFound>
+      <div class="payment-card">
+        <p class="eyebrow">Payment</p>
+        <h1>Course not found</h1>
+        <a class="secondary-link" routerLink="/courses">Back to courses</a>
+      </div>
+    </ng-template>
+  </div>
+
+  <ng-template #loadingState>
+    <div class="payment-card loading">Loading payment details...</div>
+  </ng-template>
+
+  <div class="receipt-backdrop" *ngIf="receiptVisible" (click)="closeReceipt()">
+    <section
+      class="receipt-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="receipt-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="receipt-header">
+        <div>
+          <p class="eyebrow">UPI receipt</p>
+          <h2 id="receipt-title">Enrollment confirmed</h2>
+        </div>
+        <button type="button" class="receipt-close" (click)="closeReceipt()">Close</button>
+      </div>
+
+      <div class="receipt-number">
+        <span>Receipt number</span>
+        <strong>#{{ billNumber }}</strong>
+      </div>
+
+      <div class="receipt-course">
+        <span>Course</span>
+        <strong>{{ course?.title }}</strong>
+      </div>
+
+      <div class="receipt-total">
+        <span>Total paid</span>
+        <strong>₹{{ total }}</strong>
+      </div>
+
+      <div class="receipt-qr">
+        <img *ngIf="qrCodeDataUrl" [src]="qrCodeDataUrl" alt="QR code with this enrollment receipt's details" />
+        <p *ngIf="qrCodeDataUrl">Scan to view receipt details</p>
+        <p *ngIf="qrCodeError" class="qr-error">{{ qrCodeError }}</p>
+      </div>
+
+      <a class="download-receipt" [href]="receiptDownloadUrl" [attr.download]="'CourseConnect-' + billNumber + '.txt'">
+        Download bill receipt
+      </a>
+      <p class="receipt-note">Demo receipt for enrollment preview only.</p>
+
+      <button type="button" class="dashboard-btn" (click)="goToDashboard()">
+        Continue to dashboard
+      </button>
+    </section>
+  </div>
+</section>
